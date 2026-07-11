@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Loteria IA - Gerador Profissional</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b0e1a 0%, #1a1f33 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .app-container {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 48px;
+            padding: 24px 20px 30px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header h1 i {
+            color: #fbbf24;
+            margin-right: 8px;
+            font-size: 20px;
+        }
+
+        .badge-ia {
+            background: rgba(251, 191, 36, 0.15);
+            color: #fbbf24;
+            padding: 6px 14px;
+            border-radius: 60px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            white-space: nowrap;
+        }
+
+        /* MODALIDADES */
+        .modalidades {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .btn-modalidade {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 14px 6px;
+            color: #a1a9c4;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-align: center;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-modalidade i {
+            display: block;
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        .btn-modalidade.ativo {
+            background: rgba(251, 191, 36, 0.12);
+            border-color: #fbbf24;
+            color: #fbbf24;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.1);
+        }
+
+        .btn-modalidade:active {
+            transform: scale(0.96);
+        }
+
+        /* CONTROLES */
+        .controles {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 32px;
+            padding: 20px 18px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .range-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .range-group label {
+            color: #d1d8ed;
+            font-size: 15px;
+            font-weight: 500;
+            min-width: 70px;
+        }
+
+        .range-group .valores {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.3);
+            padding: 4px 14px 4px 18px;
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .range-group .valores span {
+            color: #fbbf24;
+            font-weight: 700;
+            font-size: 18px;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .range-group input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            outline: none;
+            transition: opacity 0.2s;
+        }
+
+        .range-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #fbbf24;
+            cursor: pointer;
+            box-shadow: 0 0 16px rgba(251, 191, 36, 0.4);
+            border: 2px solid #fff;
+        }
+
+        .range-group input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #fbbf24;
+            cursor: pointer;
+            border: 2px solid #fff;
+        }
+
+        .info-range {
+            display: flex;
+            justify-content: space-between;
+            color: #7a84a6;
+            font-size: 12px;
+            padding: 0 6px;
+            margin-top: -2px;
+        }
+
+        /* BOTÃO GERAR */
+        .btn-gerar {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border: none;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 18px;
+            color: #0b0e1a;
+            letter-spacing: 0.5px;
+            box-shadow: 0 8px 24px rgba(251, 191, 36, 0.25);
+            transition: all 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .btn-gerar:active {
+            transform: scale(0.97);
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.15);
+        }
+
+        .btn-gerar i {
+            font-size: 20px;
+        }
+
+        .btn-gerar:disabled {
+            opacity: 0.6;
+            filter: grayscale(0.5);
+            transform: scale(0.98);
+            cursor: not-allowed;
+        }
+
+        /* RESULTADO */
+        .resultado-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 32px;
+            padding: 20px 16px;
+            min-height: 120px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.4s ease;
+        }
+
+        .resultado-area .placeholder {
+            color: #5a6488;
+            text-align: center;
+            font-size: 14px;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .resultado-area .placeholder i {
+            font-size: 32px;
+            opacity: 0.4;
+        }
+
+        .numeros-gerados {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding: 4px 0;
+        }
+
+        .numero-bola {
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            width: 44px;
+            height: 44px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: 0.2s;
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .stats-ia {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            color: #8b96b8;
+            font-size: 12px;
+        }
+
+        .stats-ia span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stats-ia i {
+            color: #fbbf24;
+            font-size: 13px;
+        }
+
+        .footer {
+            margin-top: 16px;
+            text-align: center;
+            color: #3a4366;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+        }
+
+        .footer i {
+            color: #fbbf24;
+            font-size: 10px;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fbbf24;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="app">
+        <!-- HEADER -->
+        <div class="header">
+            <h1><i class="fas fa-robot"></i> LotoIA</h1>
+            <span class="badge-ia"><i class="fas fa-microchip"></i> v2.0 • IA</span>
+        </div>
+
+        <!-- MODALIDADES -->
+        <div class="modalidades">
+            <div class="btn-modalidade ativo" data-modal="lotomania" onclick="setModalidade('lotomania')">
+                <i class="fas fa-dice-d6"></i> Lotomania
+            </div>
+            <div class="btn-modalidade" data-modal="lotofacil" onclick="setModalidade('lotofacil')">
+                <i class="fas fa-dice-d6"></i> Lotofácil
+            </div>
+            <div class="btn-modalidade" data-modal="megasena" onclick="setModalidade('megasena')">
+                <i class="fas fa-dice-d6"></i> Mega-Sena
+            </div>
+            <div class="btn-modalidade" data-modal="quina" onclick="setModalidade('quina')">
+                <i class="fas fa-dice-d6"></i> Quina
+            </div>
+        </div>
+
+        <!-- CONTROLES -->
+        <div class="controles">
+            <div class="range-group">
+                <label><i class="fas fa-hashtag"></i> Qtde</label>
+                <div class="valores">
+                    <span id="valorMin">50</span>
+                    <input type="range" id="rangeQtde" min="0" max="0" value="50" step="1" oninput="atualizaRange()">
+                    <span id="valorMax">95</span>
+                </div>
+            </div>
+            <div class="info-range">
+                <span id="infoMin">Mín: 50</span>
+                <span id="infoMax">Máx: 95</span>
+            </div>
+        </div>
+
+        <!-- BOTÃO GERAR -->
+        <button class="btn-gerar" id="btnGerar" onclick="gerarJogo()">
+            <i class="fas fa-wand-magic-sparkles"></i> Gerar com IA
+        </button>
+
+        <!-- RESULTADO -->
+        <div class="resultado-area" id="resultadoArea">
+            <div class="placeholder" id="placeholder">
+                <i class="fas fa-brain"></i>
+                <span>Toque em "Gerar com IA" para receber sua combinação inteligente</span>
+            </div>
+            <div id="resultadoContainer" style="display: none;">
+                <div class="numeros-gerados" id="numerosContainer"></div>
+                <div class="stats-ia">
+                    <span><i class="fas fa-fire"></i> <span id="statsQuentes">0</span> quentes</span>
+                    <span><i class="fas fa-snowflake"></i> <span id="statsFrios">0</span> frios</span>
+                    <span><i class="fas fa-balance-scale"></i> P/I: <span id="statsParesImpares">0/0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <i class="fas fa-shield-alt"></i> Análise preditiva • 100% offline
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  CONFIGURAÇÕES DAS MODALIDADES
+        // ============================================================
+        const CONFIG = {
+            lotomania: { min: 50, max: 95, total: 100, label: 'Lotomania' },
+            lotofacil: { min: 8, max: 24, total: 25, label: 'Lotofácil' },
+            megasena: { min: 6, max: 50, total: 60, label: 'Mega-Sena' },
+            quina: { min: 5, max: 60, total: 80, label: 'Quina' }
+        };
+
+        // ============================================================
+        //  HISTÓRICO SIMULADO (para análise de frequência - "IA")
+        // ============================================================
+        // Cada concurso é um array de números sorteados (simulando resultados reais)
+        const HISTORICO = {
+            lotomania: [
+                [5,12,18,23,31,34,42,47,55,58,63,67,71,76,80,84,88,91,94,99],
+                [7,14,22,29,35,41,48,52,59,61,68,73,77,82,86,89,92,95,97,100],
+                [3,9,16,24,30,38,44,50,56,60,65,69,74,78,83,87,90,93,96,98],
+                [11,19,26,33,37,43,49,54,57,62,66,70,75,79,81,85,88,91,94,100],
+                [2,8,15,21,27,36,40,46,51,59,64,68,72,76,80,84,87,90,95,99],
+                [4,10,17,25,32,39,45,52,58,63,67,71,74,78,82,86,89,92,96,98],
+                [6,13,20,28,34,41,47,53,55,61,66,69,73,77,81,85,88,91,94,97],
+                [1,9,16,23,30,38,42,49,56,60,65,70,75,79,83,87,90,93,95,100],
+                [12,18,24,31,37,43,50,54,57,62,68,72,76,80,84,88,91,94,99,100],
+                [5,14,22,29,35,40,46,51,59,64,67,71,74,78,82,86,89,92,96,98]
+            ],
+            lotofacil: [
+                [2,5,8,11,14,17,20,23,1,4,7,10,13,16,19],
+                [3,6,9,12,15,18,21,24,2,5,8,11,14,17,20],
+                [1,4,7,10,13,16,19,22,25,3,6,9,12,15,18],
+                [5,8,11,14,17,20,23,1,4,7,10,13,16,19,22],
+                [2,6,9,12,15,18,21,24,3,5,8,11,14,17,20],
+                [1,3,7,10,13,16,19,22,25,4,6,9,12,15,18],
+                [4,8,11,14,17,20,23,2,5,7,10,13,16,19,22],
+                [1,5,9,12,15,18,21,24,3,6,8,11,14,17,20],
+                [2,4,7,10,13,16,19,22,25,1,6,9,12,15,18],
+                [3,8,11,14,17,20,23,5,7,10,13,16,19,22,24]
+            ],
+            megasena: [
+                [5,12,23,34,45,56],
+                [7,18,29,31,42,53],
+                [3,14,25,36,47,58],
+                [9,21,33,44,55,60],
+                [11,22,38,49,51,59],
+                [2,15,27,39,46,57],
+                [6,17,28,40,52,61],
+                [1,13,24,35,48,54],
+                [8,19,30,41,50,62],
+                [4,16,26,37,43,63]
+            ],
+            quina: [
+                [5,12,23,34,45],
+                [7,18,29,41,53],
+                [3,14,25,36,47],
+                [9,21,33,44,55],
+                [11,22,38,49,61],
+                [2,15,27,39,56],
+                [6,17,28,40,52],
+                [1,13,24,35,48],
+                [8,19,30,42,54],
+                [4,16,26,37,50]
+            ]
+        };
+
+        // ============================================================
+        //  ESTADO DO APP
+        // ============================================================
+        let modalidadeAtual = 'lotomania';
+        let qtdeSelecionada = 50;
+
+        // ============================================================
+        //  FUNÇÕES DE UI
+        // ============================================================
+        function setModalidade(mod) {
+            modalidadeAtual = mod;
+            const config = CONFIG[mod];
+            // Atualiza botões
+            document.querySelectorAll('.btn-modalidade').forEach(el => el.classList.remove('ativo'));
+            document.querySelector(`.btn-modalidade[data-modal="${mod}"]`).classList.add('ativo');
+
+            // Atualiza range
+            const range = document.getElementById('rangeQtde');
+            range.min = config.min;
+            range.max = config.max;
+            range.value = Math.min(Math.max(qtdeSelecionada, config.min), config.max);
+            atualizaRange();
+
+            // Limpa resultado anterior
+            document.getElementById('resultadoContainer').style.display = 'none';
+            document.getElementById('placeholder').style.display = 'flex';
+        }
+
+        function atualizaRange() {
+            const range = document.getElementById('rangeQtde');
+            const config = CONFIG[modalidadeAtual];
+            let val = parseInt(range.value);
+            if (val < config.min) val = config.min;
+            if (val > config.max) val = config.max;
+            qtdeSelecionada = val;
+
+            document.getElementById('valorMin').textContent = val;
+            document.getElementById('valorMax').textContent = val;
+            document.getElementById('infoMin').textContent = `Mín: ${config.min}`;
+            document.getElementById('infoMax').textContent = `Máx: ${config.max}`;
+        }
+
+        // ============================================================
+        //  ALGORITMO DE IA (ANÁLISE DE FREQUÊNCIA + GERAÇÃO PESADA)
+        // ============================================================
+        function analisarFrequencia(modalidade) {
+            const historico = HISTORICO[modalidade] || [];
+            const totalNumeros = CONFIG[modalidade].total;
+            const freq = new Array(totalNumeros + 1).fill(0);
+
+            historico.forEach(concurso => {
+                concurso.forEach(num => {
+                    if (num >= 1 && num <= totalNumeros) freq[num]++;
+                });
+            });
+
+            // Ordena por frequência (decrescente)
+            const numerosComFreq = [];
+            for (let i = 1; i <= totalNumeros; i++) {
+                numerosComFreq.push({ numero: i, freq: freq[i] });
+            }
+            numerosComFreq.sort((a, b) => b.freq - a.freq);
+
+            // Separa quentes (top 30%) e frios (bottom 30%)
+            const qtdQuentes = Math.floor(totalNumeros * 0.3);
+            const qtdFrios = Math.floor(totalNumeros * 0.3);
+            const quentes = numerosComFreq.slice(0, qtdQuentes).map(item => item.numero);
+            const frios = numerosComFreq.slice(-qtdFrios).map(item => item.numero);
+
+            return { quentes, frios, freq };
+        }
+
+        function gerarCombinacaoIA(modalidade, quantidade) {
+            const config = CONFIG[modalidade];
+            const total = config.total;
+            const { quentes, frios, freq } = analisarFrequencia(modalidade);
+
+            // Se não houver histórico, gera aleatório
+            if (quentes.length === 0 || frios.length === 0) {
+                return gerarAleatorio(total, quantidade);
+            }
+
+            // Define proporção: ~60% quentes, ~30% frios, 10% aleatórios (para surpresa)
+            const qtdQuentes = Math.min(Math.floor(quantidade * 0.6), quentes.length);
+            const qtdFrios = Math.min(Math.floor(quantidade * 0.3), frios.length);
+            const qtdAleatorios = quantidade - qtdQuentes - qtdFrios;
+
+            const selecionados = new Set();
+
+            // 1. Escolhe os quentes (com peso maior para os mais frequentes)
+            const quentesPesados = [...quentes];
+            // Embaralha com viés: os primeiros têm mais chance
+            for (let i = 0; i < Math.min(qtdQuentes, quentes.length); i++) {
+                // Pega os mais frequentes primeiro
+                selecionados.add(quentes[i]);
+            }
+
+            // Se ainda não atingiu a cota de quentes, complementa com outros quentes aleatórios
+            let tentativas = 0;
+            while (selecionados.size < qtdQuentes && tentativas < 100) {
+                const idx = Math.floor(Math.random() * quentes.length);
+                const num = quentes[idx];
+                if (!selecionados.has(num)) {
+                    selecionados.add(num);
+                }
+                tentativas++;
+            }
+
+            // 2. Escolhe os frios (garante que alguns sejam incluídos)
+            const friosEmbaralhados = [...frios].sort(() => Math.random() - 0.5);
+            let idxFrio = 0;
+            while (selecionados.size < qtdQuentes + qtdFrios && idxFrio < friosEmbaralhados.length) {
+                const num = friosEmbaralhados[idxFrio];
+                if (!selecionados.has(num)) {
+                    selecionados.add(num);
+                }
+                idxFrio++;
+            }
+
+            // 3. Preenche com números aleatórios (inclui números médios)
+            const todosNumeros = Array.from({ length: total }, (_, i) => i + 1);
+            const disponiveis = todosNumeros.filter(n => !selecionados.has(n));
+            while (selecionados.size < quantidade && disponiveis.length > 0) {
+                const idx = Math.floor(Math.random() * disponiveis.length);
+                const num = disponiveis.splice(idx, 1)[0];
+                selecionados.add(num);
+            }
+
+            // 4. Se ainda faltar, busca qualquer número (fallback)
+            if (selecionados.size < quantidade) {
+                for (let i = 1; i <= total; i++) {
+                    if (!selecionados.has(i)) {
+                        selecionados.add(i);
+                        if (selecionados.size === quantidade) break;
+                    }
+                }
+            }
+
+            // Converte para array e ordena
+            let resultado = Array.from(selecionados).sort((a, b) => a - b);
+
+            // Garante que tenha exatamente a quantidade solicitada
+            while (resultado.length > quantidade) resultado.pop();
+            while (resultado.length < quantidade) {
+                const candidato = Math.floor(Math.random() * total) + 1;
+                if (!resultado.includes(candidato)) {
+                    resultado.push(candidato);
+                }
+            }
+
+            resultado.sort((a, b) => a - b);
+
+            // Calcula stats
+            const pares = resultado.filter(n => n % 2 === 0).length;
+            const impares = resultado.length - pares;
+            const qtdQuentesNoJogo = resultado.filter(n => quentes.includes(n)).length;
+            const qtdFriosNoJogo = resultado.filter(n => frios.includes(n)).length;
+
+            return {
+                numeros: resultado,
+                stats: {
+                    quentes: qtdQuentesNoJogo,
+                    frios: qtdFriosNoJogo,
+                    pares: pares,
+                    impares: impares
+                }
+            };
+        }
+
+        function gerarAleatorio(total, quantidade) {
+            const nums = new Set();
+            while (nums.size < quantidade) {
+                nums.add(Math.floor(Math.random() * total) + 1);
+            }
+            const arr = Array.from(nums).sort((a, b) => a - b);
+            const pares = arr.filter(n => n % 2 === 0).length;
+            return {
+                numeros: arr,
+                stats: { quentes: 0, frios: 0, pares: pares, impares: arr.length - pares }
+            };
+        }
+
+        // ============================================================
+        //  GERAR E EXIBIR
+        // ============================================================
+        function gerarJogo() {
+            const btn = document.getElementById('btnGerar');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Analisando...';
+
+            // Simula um pequeno delay para parecer processamento de IA
+            setTimeout(() => {
+                const config = CONFIG[modalidadeAtual];
+                const qtde = qtdeSelecionada;
+
+                const resultado = gerarCombinacaoIA(modalidadeAtual, qtde);
+
+                // Exibe resultado
+                const container = document.getElementById('numerosContainer');
+                container.innerHTML = '';
+                resultado.numeros.forEach(num => {
+                    const bola = document.createElement('span');
+                    bola.className = 'numero-bola';
+                    bola.textContent = num;
+                    container.appendChild(bola);
+                });
+
+                document.getElementById('statsQuentes').textContent = resultado.stats.quentes;
+                document.getElementById('statsFrios').textContent = resultado.stats.frios;
+                document.getElementById('statsParesImpares').textContent = `${resultado.stats.pares}/${resultado.stats.impares}`;
+
+                document.getElementById('placeholder').style.display = 'none';
+                document.getElementById('resultadoContainer').style.display = 'block';
+
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> Gerar com IA';
+            }, 600);
+        }
+
+        // ============================================================
+        //  INICIALIZAÇÃO
+        // ============================================================
+        // Define a primeira modalidade e configura o range
+        setModalidade('lotomania');
+
+        // Permite gerar com Enter (acessibilidade)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const btn = document.getElementById('btnGerar');
+                if (!btn.disabled) gerarJogo();
+            }
+        });
+    </script>
+</body>
+</html>
